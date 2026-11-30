@@ -33,7 +33,7 @@ export const renderPcPortGridRows = (
 ): string => (Object.keys(labels) as Array<keyof PcPortGroups>)
     .filter((key) => groups[key].length > 0)
     .map((key) => `<dt>${labels[key]}</dt><dd><div class="pc_spec_chips">${groups[key].map((port) => `<span class="pc_spec_chip">${escapeHtml(port)}</span>`).join("")}</div></dd>`)
-    .join("");
+    .join('<div class="pc_spec_divider pc_port_divider" aria-hidden="true"></div>');
 
 export const renderPcPortListItems = (
     groups: PcPortGroups,

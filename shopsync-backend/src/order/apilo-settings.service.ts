@@ -136,15 +136,17 @@ function deepEqual(a: any, b: any): boolean {
     return false;
 }
 
-function mergeDeep(target: any, patch: any): any {
+function mergeDeep(target: any, patch: any, field = ''): any {
     if (!isPlainObject(patch)) return patch;
 
     const out = isPlainObject(target) ? { ...target } : {};
     for (const [key, patchVal] of Object.entries(patch)) {
         const targetVal = (out as any)[key];
 
-        if (isPlainObject(patchVal) && isPlainObject(targetVal)) {
-            (out as any)[key] = mergeDeep(targetVal, patchVal);
+        if ((field === 'targetNames' || field === 'targetLimits') && patchVal === null) {
+            delete out[key];
+        } else if (isPlainObject(patchVal) && isPlainObject(targetVal)) {
+            (out as any)[key] = mergeDeep(targetVal, patchVal, key);
         } else {
             (out as any)[key] = patchVal;
         }
@@ -511,7 +513,7 @@ export class ApiloSettingsService {
                 monthlyComputerAssignment: undefined,
             };
 
-            if (!normalized.targetStatusIds.length) {
+            if (!Array.isArray(line?.targetStatusIds)) {
                 normalized.targetStatusIds = [...fallback.targetStatusIds];
             }
 
@@ -664,7 +666,7 @@ export class ApiloSettingsService {
 
         out.line1 = normLine({
             ...out.line1,
-            targetStatusIds: this.normalizeIdList(out.line1?.targetStatusIds)
+            targetStatusIds: this.normalizeIdList(out.line1?.targetStatusIds ?? def.line1.targetStatusIds)
                 .filter((id) => !RETIRED_LINE1_STATUS_IDS.has(id)),
         }, def.line1);
         out.line2 = normLine(out.line2, def.line2);

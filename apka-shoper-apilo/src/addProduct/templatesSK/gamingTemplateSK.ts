@@ -28,7 +28,8 @@ export const gamingTemplateSK = (
     caseModel: string,
     cpuFanModel: string,
     set: string,
-    disableGameGraphics = false
+    disableGameGraphics = false,
+    systemNotActivated = false
 
 ) => `
   <div class="g_mainContainer">
@@ -125,7 +126,7 @@ export const gamingTemplateSK = (
                             <img class="g_icon" onerror="this.onerror=null; this.src='../g_system.svg';" src="/userdata/public/assets/gaming/g_system.svg" alt="system" />
                         </div>
                         <span class="g_specText1">Operačný systém</span>
-                        <span class="g_specText2">${system}</span>
+                        <span class="g_specText2">${system}${systemNotActivated ? " (nainštalovaný, ale neaktivovaný)" : ""}</span>
                     </div>
 
                 </div>
@@ -391,6 +392,7 @@ Ray tracing je moderná technológia vykresľovania obrazu, ktorá si získala v
     <div class="g_specBox1c">
       <div class="g_specBoxTextContainer_2">
         <h3 class="g_h3_2">${system}</h3>
+        ${systemNotActivated ? '<p style="color:#f2d568"><strong>Systém Windows je nainštalovaný, ale nie je aktivovaný. Licencia je dostupná v samostatnej aukcii.</strong></p>' : ""}
         <div>
           <svg xmlns="http://www.w3.org/2000/svg" width="150" height="20" viewBox="0 0 192 27">
             <g fill="#6b6d6bff">
@@ -423,6 +425,7 @@ Ray tracing je moderná technológia vykresľovania obrazu, ktorá si získala v
         <div class="g_specBox1c">
             <div class="g_specBoxTextContainer_2">
                 <h3 class="g_h3_2">${system}</h3>
+                ${systemNotActivated ? '<p style="color:#f2d568"><strong>Systém Windows je nainštalovaný, ale nie je aktivovaný. Licencia je dostupná v samostatnej aukcii.</strong></p>' : ""}
 
                 <div>
                     <svg xmlns="http://www.w3.org/2000/svg" width="150" height="20" viewBox="0 0 192 27">

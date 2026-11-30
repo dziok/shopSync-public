@@ -267,16 +267,24 @@ export const pcTemplateNew = (
             margin-top: 6px;
         }
 
+        .pc_spec_grid .pc_port_divider {
+            margin: 7px 0;
+            background: #dfe5e6;
+        }
+
         .pc_spec_chips {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 7px 9px;
         }
 
         .pc_spec_chip {
             padding: 4px 8px;
-            border-radius: 8px;
-            background: #f7f7f7;
+            border-radius: 5px;
+            background: #f6f8f8;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
             font-size: 14px;
         }
 

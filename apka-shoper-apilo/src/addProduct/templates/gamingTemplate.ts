@@ -30,7 +30,8 @@ export const gamingTemplate = (
     caseModel: string,
     cpuFanModel: string,
     set: string,
-    disableGameGraphics = false
+    disableGameGraphics = false,
+    systemNotActivated = false
 
 ) => `
   <div class="g_mainContainer">
@@ -128,7 +129,7 @@ export const gamingTemplate = (
                             <img class="g_icon" onerror="this.onerror=null; this.src='../g_system.svg';" src="/userdata/public/assets/gaming/g_system.svg" alt="system" />
                         </div>
                         <span class="g_specText1">System</span>
-                        <span class="g_specText2">${system}</span>
+                        <span class="g_specText2">${system}${systemNotActivated ? " (zainstalowany, ale nieaktywowany)" : ""}</span>
                     </div>
 
                 </div>
@@ -336,6 +337,7 @@ export const gamingTemplate = (
     <div class="g_specBox1c">
       <div class="g_specBoxTextContainer_2">
         <h3 class="g_h3_2">${system}</h3>
+        ${systemNotActivated ? '<p style="color:#f2d568"><strong>System Windows jest zainstalowany, ale nie został aktywowany. Licencja jest dostępna na osobnej aukcji.</strong></p>' : ""}
         <div>
  <img class=" g_kr_lightGray"  onerror="this.onerror=null; this.src='../g_kr2.svg';" src="/userdata/public/assets/gaming/g_kr2.svg"  />
         </div>
@@ -359,6 +361,7 @@ export const gamingTemplate = (
         <div class="g_specBox1c">
             <div class="g_specBoxTextContainer_2">
                 <h3 class="g_h3_2">${system}</h3>
+                ${systemNotActivated ? '<p style="color:#f2d568"><strong>System Windows jest zainstalowany, ale nie został aktywowany. Licencja jest dostępna na osobnej aukcji.</strong></p>' : ""}
 
                 <div>
                  <img class=" g_kr_lightGray"  onerror="this.onerror=null; this.src='../g_kr2.svg';" src="/userdata/public/assets/gaming/g_kr2.svg"  />

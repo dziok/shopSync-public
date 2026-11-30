@@ -104,6 +104,10 @@ function AddGamingPC(props: AddProductProps) {
         attribute => attribute.name.trim().toLocaleLowerCase("pl-PL") === "wyłącz grafiki z grami"
     );
     const disableGameGraphics = gameGraphicsAttribute != null && watch("disableGameGraphics", false) === true;
+    const activationAttribute = attributeList.find(attribute =>
+        /^system nie\s*aktywowany$/i.test(attribute.name.trim().replace(/\s+/g, " "))
+    );
+    const systemNotActivated = !!activationAttribute && watch("systemNotActivated", false) === true;
     const [descriptionValue, setDescriptionValue] = useState<string>('');
     const images = useProductImages();
     const { selectedImages, imageLinks } = images;
@@ -697,6 +701,7 @@ function AddGamingPC(props: AddProductProps) {
                             1160: formData['Model płyty głównej'],
                             1164: formData['Typ obudowy'],
                             ...(disableGameGraphics ? { [gameGraphicsAttribute!.attribute_id]: "1" } : {}),
+                            ...(activationAttribute ? { [activationAttribute.attribute_id]: systemNotActivated ? "1" : "0" } : {}),
 
                             307: "24 miesiące",
                             291: condition,
@@ -740,6 +745,7 @@ function AddGamingPC(props: AddProductProps) {
                         },
                         attributes: {
                             ...(disableGameGraphics ? { [gameGraphicsAttribute!.attribute_id]: "1" } : {}),
+                            ...(activationAttribute ? { [activationAttribute.attribute_id]: systemNotActivated ? "1" : "0" } : {}),
                             1017: formData['Wielkość pamięci RAM'],
                             1018: formData['Typ pamięci RAM'],
                             1019: formData['Seria'],
@@ -1116,7 +1122,7 @@ function AddGamingPC(props: AddProductProps) {
             cpuSeries, gpuTypeFinal, additionalInfo,
             componentsFinal, rtFinal,
             powerSupplyModelFinal, ramModelFinal, caseModelFinal, cpuFanModelFinal, set,
-            disableGameGraphics
+            disableGameGraphics, systemNotActivated
         );
 
         const newDescriptionCZ = gamingTemplateCZ(
@@ -1128,7 +1134,7 @@ function AddGamingPC(props: AddProductProps) {
             cpuSeries, gpuTypeFinal, additionalInfoCZ,
             componentsFinal, rtFinal,
             powerSupplyModelFinal, ramModelFinal, caseModelFinal, cpuFanModelFinal, set,
-            disableGameGraphics
+            disableGameGraphics, systemNotActivated
         );
 
         const newDescriptionSK = gamingTemplateSK(
@@ -1140,7 +1146,7 @@ function AddGamingPC(props: AddProductProps) {
             cpuSeries, gpuTypeFinal, additionalInfoSK,
             componentsFinal, rtFinal,
             powerSupplyModelFinal, ramModelFinal, caseModelFinal, cpuFanModelFinal, set,
-            disableGameGraphics
+            disableGameGraphics, systemNotActivated
         );
 
         if (watch("description") !== newDescription) setValue("description", newDescription);
@@ -1150,7 +1156,7 @@ function AddGamingPC(props: AddProductProps) {
         convertedFormData,
         additionalInfo, additionalInfoCZ, additionalInfoSK,
         components, rt,
-        powerSupplyModel, ramModel, caseModel, cpuFanModel, set, disableGameGraphics
+        powerSupplyModel, ramModel, caseModel, cpuFanModel, set, disableGameGraphics, systemNotActivated
     ]);
 
 
@@ -1387,6 +1393,10 @@ function AddGamingPC(props: AddProductProps) {
                                 label="Wyłącz grafiki z grami"
                             />
                         )}
+                        {activationAttribute && <FormControlLabel
+                            control={<Checkbox {...register("systemNotActivated")} />}
+                            label={activationAttribute.name}
+                        />}
                         <TextField label="model zasilacza" type="text"{...register("powerSupplyModel")} />
                         <TextField label="model ramu" type="text"{...register("ramModel")} />
                         <TextField label="model ubudowy" type="text"{...register("caseModel")} />

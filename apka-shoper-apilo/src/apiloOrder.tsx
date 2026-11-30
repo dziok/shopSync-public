@@ -134,7 +134,6 @@ const normalizeTargetNames = (raw: any, fallback: TargetNamesMap, targetIds: num
     const rawNames = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const allIds = Array.from(new Set([
         ...targetIds,
-        ...Object.keys(fallback).map(Number).filter((id) => !Number.isNaN(id)),
         ...Object.keys(rawNames).map(Number).filter((id) => !Number.isNaN(id)),
     ]));
 
@@ -431,7 +430,7 @@ const deepEqual = (a: any, b: any): boolean => {
 };
 
 // Zwraca undefined gdy brak zmian; zwraca "patch" gdy są
-const deepDiff = (base: any, current: any): any | undefined => {
+const deepDiff = (base: any, current: any, field = ""): any | undefined => {
     if (Array.isArray(base) || Array.isArray(current)) {
         return deepEqual(base, current) ? undefined : current;
     }
@@ -440,7 +439,11 @@ const deepDiff = (base: any, current: any): any | undefined => {
         const out: any = {};
         const keys = new Set([...Object.keys(base), ...Object.keys(current)]);
         for (const k of keys) {
-            const d = deepDiff(base?.[k], current?.[k]);
+            if ((field === "targetNames" || field === "targetLimits") && !(k in current)) {
+                out[k] = null;
+                continue;
+            }
+            const d = deepDiff(base?.[k], current?.[k], k);
             if (d !== undefined) out[k] = d;
         }
         return Object.keys(out).length ? out : undefined;

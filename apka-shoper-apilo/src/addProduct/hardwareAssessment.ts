@@ -26,6 +26,9 @@ const chartStyles = `
 .ss-assessment-chart .ss-score{font-size:14px;line-height:1.2;font-weight:var(--ss-label-weight,600);color:#313131;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ss-assessment-chart .ss-missing{grid-column:span 2}
 .ss-assessment-chart .ss-reason{padding:8px 4px 14px;margin:0;font-size:16px;line-height:1.55}
+.ss-assessment-chart .ss-rows{min-width:0}
+.ss-assessment-chart .ss-intro{align-self:start}
+.ss-assessment-chart .ss-reason{overflow-wrap:anywhere}
 @container (min-width:421px){
  .ss-assessment-chart:not(.ss-gaming) .ss-reason{margin-inline-start:calc(var(--ss-label-width) + var(--ss-gap));padding:0 0 16px;text-align:start}
 }
@@ -69,7 +72,7 @@ export function assessmentChart(rows:Assessment[], theme:ChartTheme = 'pc') {
     if (!rows.length) return '';
     const gaming = theme === 'gaming';
     return '<div class="ss-assessment-chart'+(gaming?' ss-gaming':'')+'" style="'+typography[theme]+'"><style>'+chartStyles+(gaming?gamingStyles:'')+'</style><div class="ss-layout"><div class="ss-intro"><h2>'+
-        assessmentTitle+'</h2><p>Im wyższa ocena, tym lepiej sprzęt pasuje do danego zadania.</p><p class="ss-note">'+assessmentNote+'</p></div><div>'+rows.map(({label,score,reason}) => {
+        assessmentTitle+'</h2><p>Im wyższa ocena, tym lepiej sprzęt pasuje do danego zadania.</p><p class="ss-note">'+assessmentNote+'</p></div><div class="ss-rows" role="region" aria-label="Oceny i uzasadnienia">'+rows.map(({label,score,reason}) => {
         const value = typeof score === 'number' && Number.isInteger(score) && score >= 1 && score <= 10 ? score : null;
         const bar = value === null ? '<span class="ss-missing">Brak danych</span>' :
             '<span class="ss-plot" aria-hidden="true"><span class="ss-bar" style="width:'+value*10+'%"></span></span> <span class="ss-score">'+value+'/10</span>';
