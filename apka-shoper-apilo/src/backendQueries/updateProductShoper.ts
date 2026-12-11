@@ -1,4 +1,5 @@
 import axios from "axios";
+import { languageEnabled } from '../translationLanguages';
 import { API_URL } from "../config";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "./apiErrorMessage";
@@ -46,7 +47,7 @@ export const UpdateProductShoper = async ({
         };
         const url = `${API_URL}/product/${productId}`;
         const response = await axios.put(url, basePayload, { headers });
-        const entries = Object.entries(translations).filter(([, value]) => value);
+        const entries = Object.entries(translations).filter(([lang, value]) => value && languageEnabled(lang));
         const failedTranslations: string[] = [];
         for (const [lang, payload] of entries) {
             try {

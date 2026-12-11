@@ -15,6 +15,7 @@ import './addProducts.css';
 import { handleImageUpload } from "../image-host";
 import { LaptopTemplateApilo } from "./templates/laptopTemplate-apilo";
 import { LaptopTemplateCZ } from "./templatesCZ/laptopTemplateCZ";
+import { backlightNames, backlightOn } from './keyboardBacklight';
 import { LaptopTemplateSK } from "./templatesSK/laptopTemplateSK";
 import { handleTranslateCZ, handleTranslateSK } from "../backendQueries/translate";
 import { LaptopAttributes_CZ, LaptopAttributes_SK } from "./additionalDescriptions/attributesTranslations";
@@ -833,6 +834,8 @@ function AddLaptopNew(props: AddProductProps) {
     );
     const shoper_keyboardLayout = watch("attribute_824") || watch("attribute_340");  // Układ klawiatury (np. QWERTY)
     const shoper_color = watch("attribute_271");
+    const backlightId = backlightNames.map(getAttributeIdByName).find(Boolean);
+    const keyboardBacklight = backlightOn(watch(backlightId ? `attribute_${backlightId}` : 'keyboardBacklight'));
     const shoper_usb2 = watch("attribute_826");
     const shoper_usb3 = watch("attribute_827");
     const shoper_usbC = watch("attribute_828");
@@ -2420,21 +2423,21 @@ function AddLaptopNew(props: AddProductProps) {
         batteryDescription[shoper_battery], matrixTextPL, gradeTextPL, keyboardValue,
         /* showWin11 */ shoper_system.includes("Windows 11"), /* showWin10 */ shoper_system.includes("Windows 10"), /* showMacOS */ shoper_system.includes("macOS"),
         deferredAdditionalInfoKeyboard, deferredAdditionalInfoCase, deferredAdditionalInfoMatrix,
-        String(shoper_touchScreen), Boolean(shoper_modem), Boolean(showWin11info), Boolean(showBiosPasswordInfo)
+        String(shoper_touchScreen), Boolean(shoper_modem), Boolean(showWin11info), Boolean(showBiosPasswordInfo), keyboardBacklight
     ));
     const descriptionCZ = watch("descriptionCZ", LaptopTemplateCZ(
         shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution, Boolean(shoper_vebCam), Boolean(showLibre),
         batteryDescriptionCZ[shoper_battery], matrixTextCZ, gradeTextCZ, keyboardValueCZ,
         shoper_system.includes("Windows 11"), shoper_system.includes("Windows 10"), shoper_system.includes("macOS"),
         additinalKeyboardInfoCZ, additinalcaseInfoCZ, additinalMatrixInfoCZ,
-        String(shoper_touchScreen), Boolean(shoper_modem)
+        String(shoper_touchScreen), Boolean(shoper_modem), keyboardBacklight
     ));
     const descriptionSK = watch("descriptionSK", LaptopTemplateSK(
         shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution, Boolean(shoper_vebCam), Boolean(showLibre),
         batteryDescriptionSK[shoper_battery], matrixTextSK, gradeTextSK, keyboardValueSK,
         shoper_system.includes("Windows 11"), shoper_system.includes("Windows 10"), shoper_system.includes("macOS"),
         additinalKeyboardInfoSK, additinalcaseInfoSK, additinalMatrixInfoSK,
-        String(shoper_touchScreen), Boolean(shoper_modem)
+        String(shoper_touchScreen), Boolean(shoper_modem), keyboardBacklight
     ));
     const descriptionApilo = watch("descriptionApilo", LaptopTemplateApilo(
         shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution, Boolean(shoper_vebCam), Boolean(showLibre),
@@ -2488,7 +2491,7 @@ function AddLaptopNew(props: AddProductProps) {
                 batteryDescription[shoper_battery], matrixTextPL, gradeTextPL, keyboardFallback,
                 showWin11, showWin10, showMacOS,
                 deferredAdditionalInfoKeyboard, deferredAdditionalInfoCase, deferredAdditionalInfoMatrix,
-                String(shoper_touchScreen), Boolean(shoper_modem), Boolean(showWin11info), Boolean(showBiosPasswordInfo)
+                String(shoper_touchScreen), Boolean(shoper_modem), Boolean(showWin11info), Boolean(showBiosPasswordInfo), keyboardBacklight
             ));
             setValue("descriptionCZ", LaptopTemplateCZ(
                 shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution,
@@ -2496,7 +2499,7 @@ function AddLaptopNew(props: AddProductProps) {
                 batteryDescriptionCZ[shoper_battery], matrixTextCZ, gradeTextCZ, keyboardFallbackCZ,
                 showWin11, showWin10, showMacOS,
                 additinalKeyboardInfoCZ, additinalcaseInfoCZ, additinalMatrixInfoCZ,
-                String(shoper_touchScreen), Boolean(shoper_modem)
+                String(shoper_touchScreen), Boolean(shoper_modem), keyboardBacklight
             ));
             setValue("descriptionSK", LaptopTemplateSK(
                 shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution,
@@ -2504,7 +2507,7 @@ function AddLaptopNew(props: AddProductProps) {
                 batteryDescriptionSK[shoper_battery], matrixTextSK, gradeTextSK, keyboardFallbackSK,
                 showWin11, showWin10, showMacOS,
                 additinalKeyboardInfoSK, additinalcaseInfoSK, additinalMatrixInfoSK,
-                String(shoper_touchScreen), Boolean(shoper_modem)
+                String(shoper_touchScreen), Boolean(shoper_modem), keyboardBacklight
             ));
             setValue("descriptionApilo", LaptopTemplateApilo(
                 shoper_system, shoper_cpu, shoper_cpuModel, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_ramType, shoper_ramAmount, shoper_resolution,
@@ -2525,7 +2528,7 @@ function AddLaptopNew(props: AddProductProps) {
         shoper_system, shoper_cpu, shoper_cpuModel, shoper_cores, shoper_threads, shoper_frequency, shoper_frequency_turbo,
         shoper_ramAmount, shoper_ramType, shoper_gpu, shoper_diskType, shoper_diskSize, shoper_resolution,
         shoper_vebCam, showLibre, shoper_battery, shoper_matrixGrade, shoper_grade, gradeDescriptionKey, shoper_keyboardLayout,
-        shoper_touchScreen, shoper_modem, showWin11info, showBiosPasswordInfo, skipCaseDescription, skipMatrixDescription,
+        shoper_touchScreen, shoper_modem, keyboardBacklight, showWin11info, showBiosPasswordInfo, skipCaseDescription, skipMatrixDescription,
         deferredAdditionalInfoKeyboard, deferredAdditionalInfoCase, deferredAdditionalInfoMatrix,
         additinalKeyboardInfoCZ, additinalcaseInfoCZ, additinalMatrixInfoCZ,
         additinalKeyboardInfoSK, additinalcaseInfoSK, additinalMatrixInfoSK,

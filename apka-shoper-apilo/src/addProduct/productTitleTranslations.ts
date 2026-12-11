@@ -1,3 +1,4 @@
+import { languageEnabled } from '../translationLanguages';
 type Translator = (text: string) => Promise<string>;
 type Titles = { pl: string; cs: string; sk: string };
 
@@ -17,6 +18,7 @@ export function createTitleResolver(cs: Translator, sk: Translator) {
         if (pending) return pending;
         const snapshot = current;
         async function resolve(existing: string, translate: Translator, language: string) {
+            if(!languageEnabled(language==='czeski'?'CS':'SK'))return '';
             const result = existing || (await translate(pl).catch(() => ''))?.trim();
             if (!result) throw new Error(`Nie udało się przetłumaczyć tytułu na język ${language}. Nie wysłano zmian do Shopera.`);
             return result;

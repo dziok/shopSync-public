@@ -1,3 +1,4 @@
+import { defaultLanguages, TranslationLanguages } from './translation-languages';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -35,6 +36,7 @@ export type TemplateSettings = {
   description: { copy?: Record<string, string>; before: LocalizedText; after: LocalizedText; rules: DescriptionRule[]; replacements: TextReplacement[]; blocks: Record<string, BlockRule> };
 };
 export type TemplateSettingsFile = {
+  translationLanguages: TranslationLanguages;
   revision: number;
   updatedAt: string;
   templates: Record<TemplateKey, TemplateSettings>;
@@ -156,6 +158,7 @@ export class TemplateSettingsService {
   private defaults(): TemplateSettingsFile {
     return {
       revision: 1,
+      translationLanguages:defaultLanguages,
       updatedAt: new Date().toISOString(),
       templates: Object.fromEntries(TEMPLATE_KEYS.map((key) => [key, normalizeTemplateSettings(emptyTemplate(), key)])) as Record<TemplateKey, TemplateSettings>,
     };
@@ -173,6 +176,7 @@ export class TemplateSettingsService {
     const defaults = this.defaults();
     return {
       revision: Number(parsed.revision) || 1,
+      translationLanguages:{ CS:parsed.translationLanguages?.CS!==false,SK:parsed.translationLanguages?.SK!==false },
       updatedAt: String(parsed.updatedAt || defaults.updatedAt),
       templates: Object.fromEntries(TEMPLATE_KEYS.map((key) => [
         key, normalizeTemplateSettings(parsed.templates?.[key] ?? defaults.templates[key], key),
@@ -183,11 +187,15 @@ export class TemplateSettingsService {
   save(key: string, input: unknown, expectedRevision: number) {
     if (!TEMPLATE_KEYS.includes(key as TemplateKey)) throw new BadRequestException('Unknown template.');
     const settings = normalizeTemplateSettings(input, key);
+    const languages=(input as {translationLanguages?:TranslationLanguages})?.translationLanguages;
+    if(languages!==undefined && (!languages || typeof languages.CS!=='boolean'||typeof languages.SK!=='boolean'))
+      throw new BadRequestException('Nieprawidłowe ustawienia języków.');
     const saveOperation = this.pending.then(async () => {
       const current = await this.getSettings();
       if (current.revision !== expectedRevision) return { conflict: true, settings: current };
       const next: TemplateSettingsFile = {
         ...current, revision: current.revision + 1, updatedAt: new Date().toISOString(),
+        ...(languages?{translationLanguages:{CS:languages.CS,SK:languages.SK}}:{}),
         templates: { ...current.templates, [key]: settings },
       };
       const tempPath = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;

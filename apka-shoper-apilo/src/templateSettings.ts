@@ -1,4 +1,5 @@
 import { getTemplateBlockCatalog } from "./templateBlocks";
+import { languageEnabled } from './translationLanguages';
 import type { CatalogSnapshot } from "./allegroParameters/catalog";
 
 export const TEMPLATE_NAMES = {
@@ -41,6 +42,7 @@ export type TemplateSettings = {
     description: { copy?: Record<string, string>; before: LocalizedText; after: LocalizedText; rules: DescriptionRule[]; replacements: TextReplacement[]; blocks: Record<string, BlockRule> };
 };
 export type TemplateSettingsFile = {
+    translationLanguages?:import('./translationLanguages').TranslationLanguages;
     revision: number;
     updatedAt: string;
     templates: Record<TemplateKey, TemplateSettings>;
@@ -187,6 +189,7 @@ export function applyTemplateSettings(
             const context = { ...previousPayload, ...payload, attributes: payload.attributes ?? previousPayload?.attributes };
             payload.translations = { ...payload.translations };
             for (const [key, language] of localizedKeys) {
+                if (!languageEnabled(key)) { delete payload.translations[key]; continue; }
                 const translation = payload.translations[key];
                 if (translation && typeof translation.description === "string") {
                     payload.translations[key] = {

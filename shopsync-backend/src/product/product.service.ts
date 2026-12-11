@@ -1,3 +1,4 @@
+import { filterShoperLanguages } from '../template-settings/translation-languages';
 import { HttpService } from "@nestjs/axios";
 import {
   BadRequestException,
@@ -180,6 +181,7 @@ export class ProductService {
   async addInShoper(dto: Record<string, string>, decodedTokens: JwtPayload) {
     try {
       const { relatedPackId, payload } = this.extractRelatedPackId(dto);
+      await filterShoperLanguages(payload);
       const response = await this.httpService.axiosRef.post(
         this.getShoperRestUrl("/products"),
         payload,
@@ -396,6 +398,8 @@ export class ProductService {
   ) {
     try {
       const { relatedPackId, payload } = this.extractRelatedPackId(dto);
+      await filterShoperLanguages(payload);
+      if(!Object.keys(payload).length && !relatedPackId)return { skipped:true };
       const response = await this.httpService.axiosRef.put(
         this.getShoperRestUrl(`/products/${productId}`),
         payload,

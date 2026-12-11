@@ -1,9 +1,10 @@
 import type { Language, TemplateKey, TemplateSettingsFile } from './templateSettings';
+import { setTranslationLanguages } from './translationLanguages';
 import createDOMPurify from 'dompurify';
 import { descriptionAttributes } from './descriptionAttributes';
 
 let settings: TemplateSettingsFile | null = null;
-export function installTemplateCopy(file: TemplateSettingsFile | null) { settings = file; }
+export function installTemplateCopy(file: TemplateSettingsFile | null) { settings = file; setTranslationLanguages(file?.translationLanguages); }
 export function escapeCopy(value: string) {
     return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

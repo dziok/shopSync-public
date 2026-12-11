@@ -1,7 +1,9 @@
 import axios from "axios";
 import { API_URL } from "../config";
+import { languageEnabled } from '../translationLanguages';
 
 export const handleTranslateCZ = async (text: string): Promise<string> => {
+    if(!languageEnabled('CS') || !text.trim())return '';
     try {
         const response = await axios.post(`${API_URL}/translate`, {
             text,
@@ -16,6 +18,7 @@ export const handleTranslateCZ = async (text: string): Promise<string> => {
 };
 
 export const handleTranslateSK = async (text: string): Promise<string> => {
+    if(!languageEnabled('SK') || !text.trim())return '';
     try {
         const response = await axios.post(`${API_URL}/translate`, {
             text,

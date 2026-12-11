@@ -16,6 +16,7 @@ import { getTemplateBlockCatalog } from "./templateBlocks";
 import CatalogSettings from './allegroParameters/CatalogSettings';
 import { hasCatalog } from './allegroParameters/catalog';
 import AiSettingsPanel from './AiSettingsPanel';
+import { defaultLanguages } from './translationLanguages';
 
 type Props = {
     authToken: string;
@@ -42,10 +43,11 @@ export default function TemplateSettingsPanel({ authToken, allegroAccountId, ini
     const [language, setLanguage] = useState<Language>("pl");
     const [saving, setSaving] = useState(false);
     const [serverVersion, setServerVersion] = useState<TemplateSettingsFile | null>(null);
-    const dirty = JSON.stringify(draft) !== JSON.stringify(settings.templates[key]);
+    const [langs,setLangs]=useState(settings.translationLanguages??defaultLanguages);
+    const dirty = JSON.stringify(draft) !== JSON.stringify(settings.templates[key]) || (['CS','SK'] as const).some(l=>langs[l] !== (settings.translationLanguages??defaultLanguages)[l]);
     const blocks = getTemplateBlockCatalog(key);
 
-    useEffect(() => { setDraft(copy(settings.templates[key])); }, [settings, key]);
+    useEffect(() => { setDraft(copy(settings.templates[key]));setLangs(settings.translationLanguages??defaultLanguages); }, [settings, key]);
 
     const switchTemplate = (next: TemplateKey) => {
         if (saving || next === key) return;
@@ -111,7 +113,7 @@ export default function TemplateSettingsPanel({ authToken, allegroAccountId, ini
         setSaving(true);
         try {
             const response = await axios.put<TemplateSettingsFile>(
-                `${API_URL}/template-settings/${key}`, draft,
+                `${API_URL}/template-settings/${key}`, {...draft,translationLanguages:langs},
                 { headers: { Authorization: `Bearer ${authToken}`, "If-Match": String(settings.revision) } },
             );
             onSaved(response.data);
@@ -158,8 +160,12 @@ export default function TemplateSettingsPanel({ authToken, allegroAccountId, ini
                     <Tab label="Shoper" /><Tab label="Opisy" /><Tab label="Elementy opisu" /><Tab label="Apilo" /><Tab label="Allegro" />
                     <Tab label="OpenAI (wspólne)" />
                     <Tab label="Zalecenia AI" />
+                    <Tab label="Języki (wspólne)" />
                 </Tabs>
                 {tab === 5 && <AiSettingsPanel expanded authToken={authToken} />}
+                {tab===7 && <section><h3>Tłumaczenie i wysyłka do Shopera</h3>
+                    {(['CS','SK'] as const).map(l=><label key={l} style={{display:'block',marginBottom:12}}><input type="checkbox" checked={langs[l]} onChange={e=>setLangs({...langs,[l]:e.target.checked})}/> {l==='CS'?'Czeski':'Słowacki'}</label>)}
+                </section>}
                 {tab === 6 && <TextField fullWidth multiline minRows={5} margin="normal"
                     label={`Stałe zalecenia AI: ${TEMPLATE_NAMES[key]}`} value={draft.aiInstructions ?? ''}
                     inputProps={{ maxLength: 4000 }}

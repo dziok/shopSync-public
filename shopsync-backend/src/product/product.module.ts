@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ProductService } from './product.service';
+import { BulkAttributeController } from './bulk-attribute.controller';
+import { BulkAttributeService } from './bulk-attribute.service';
 import { ProductController } from './product.controller';
 import { HttpModule } from '@nestjs/axios';
 import { AuthModule } from '../auth/auth.module';
@@ -12,7 +14,7 @@ import { RelatedProductsCronService } from './related-products-cron.service';
 
 @Module({
   imports: [HttpModule, AuthModule],
-  controllers: [ProductController, ShoperDeliverySettingsController, RelatedProductsController],
-  providers: [ProductService, ShoperDeliverySettingsService, ShoperDeliveryCronService, RelatedProductsService, RelatedProductsCronService],
+  controllers: [ProductController, ShoperDeliverySettingsController, RelatedProductsController, BulkAttributeController],
+  providers: [ProductService, ShoperDeliverySettingsService, ShoperDeliveryCronService, RelatedProductsService, RelatedProductsCronService, BulkAttributeService],
 })
 export class ProductModule { }

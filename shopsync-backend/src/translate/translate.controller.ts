@@ -1,5 +1,6 @@
 import { Controller, Post, Body, BadRequestException, HttpException, HttpStatus, InternalServerErrorException } from '@nestjs/common';
 import axios from 'axios';
+import { localeEnabled, readTranslationLanguages } from '../template-settings/translation-languages';
 
 @Controller('translate')
 export class TranslateController {
@@ -8,9 +9,6 @@ export class TranslateController {
         const { text, targetLang } = body;
         const apiKey = process.env.DEEPL_API_KEY?.trim();
 
-        if (!apiKey) {
-            throw new InternalServerErrorException('Missing DEEPL_API_KEY');
-        }
         if (!text || !text.trim()) {
             throw new BadRequestException('Missing text');
         }
@@ -19,6 +17,8 @@ export class TranslateController {
         }
 
         const params = new URLSearchParams();
+        if(!localeEnabled(targetLang.trim(),await readTranslationLanguages()))return {translated:'',skipped:true};
+        if (!apiKey) throw new InternalServerErrorException('Missing DEEPL_API_KEY');
         params.append('text', text);
         params.append('target_lang', targetLang);
 

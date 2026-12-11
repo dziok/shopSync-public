@@ -52,7 +52,8 @@ describe('TemplateSettingsService', () => {
       const service = new TemplateSettingsService();
       (service as any).filePath = filePath;
       const initial = await service.getSettings();
-      const saved = await service.save('pc', { shoper: { categoryId: 321 }, description: {
+      expect(initial.translationLanguages).toEqual({CS:true,SK:true});
+      const saved = await service.save('pc', { translationLanguages:{CS:false,SK:true}, shoper: { categoryId: 321 }, description: {
         copy: { 'pl:Procesor:AMD A4': 'Opis A4', 'cz:RAM:DDR3': '' },
         blocks: { photo: { mode: 'hide', field: 'attribute', match: 'equals' } },
       } }, initial.revision);
@@ -62,6 +63,7 @@ describe('TemplateSettingsService', () => {
       const reloaded = new TemplateSettingsService();
       (reloaded as any).filePath = filePath;
       expect((await reloaded.getSettings()).templates.pc.shoper.categoryId).toBe(321);
+      expect((await reloaded.getSettings()).translationLanguages).toEqual({CS:false,SK:true});
       expect((await reloaded.getSettings()).templates.pc.description.blocks.photo.mode).toBe('hide');
       expect((await reloaded.getSettings()).templates.pc.description.copy).toEqual({ 'pl:Procesor:AMD A4': 'Opis A4', 'cz:RAM:DDR3': '' });
       expect((await reloaded.getSettings()).templates.gaming.description.copy).toBeUndefined();

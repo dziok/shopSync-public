@@ -1,4 +1,6 @@
 import { renderConditionalDescription } from "../templates/renderConditionalDescription";
+import { backlightNote } from '../keyboardBacklight';
+import { keyboardDescriptionNote } from '../keyboardDescriptionNote';
 
 export const LaptopTemplateNew = (
     system: string,
@@ -25,7 +27,8 @@ export const LaptopTemplateNew = (
     touchScreen: string,
     showModem: boolean,
     showWin11info: boolean,
-    showBiosPasswordInfo: boolean
+    showBiosPasswordInfo: boolean,
+    keyboardBacklight = false
 
 ) => renderConditionalDescription(`
    
@@ -315,7 +318,7 @@ export const LaptopTemplateNew = (
                         <img class="laptop_icon2" onerror="this.onerror=null; this.src='../include-keyboard2.svg';" src="/userdata/public/skins/shoper_basic_copy_8/assets/include-keyboard2.svg" />
                     </div>
                     <h3 class="laptop_h3 grade_h3">Klawiatura</h3>
-                    <p class="laptop_p2 grade_p">${keyboard}<br> ${additionalInfo_keyboard}
+                    <p class="laptop_p2 grade_p">${keyboard}<br> ${keyboardDescriptionNote(additionalInfo_keyboard)}${backlightNote('pl', keyboardBacklight)}
                     </p>
                 </div>
                 <div class="laptop_gradeBox">

@@ -22,6 +22,7 @@ import AddLaptopNew from './addProduct/addLaptopNew';
 import { getOrdersStatus5 } from './backendQueries/getOrders';
 import ApiloOrdersPanel from './apiloOrder';
 import ShoperDeliveryTimePanel from './shoperDeliveryTimePanel';
+import BulkAttributePanel from './BulkAttributePanel';
 import RelatedProductsPanel from './relatedProductsPanel';
 import ChatGptFeedPanel from './chatGptFeedPanel';
 import BulkImportPanel from './BulkImportPanel';
@@ -90,7 +91,7 @@ function CategorySelection(props: AddProductProps) {
     const [showApiloOredr, setShowApiloOrder] = useState(false);
     const [showShoperDeliveryTime, setShowShoperDeliveryTime] = useState(false);
     const [showRelatedProducts, setShowRelatedProducts] = useState(false);
-    const [showChatGptFeed, setShowChatGptFeed] = useState(false);
+    const [catalogTool, setCatalogTool] = useState<'feed' | 'bulk-attributes' | null>(null);
     const [showBulkImport, setShowBulkImport] = useState(false);
     const [deliveryProduct, setDeliveryProduct] = useState<DeliveryProduct | null>(null);
     const [deliveryNotice, setDeliveryNotice] = useState('');
@@ -827,7 +828,7 @@ function CategorySelection(props: AddProductProps) {
         setShowRelatedProducts(true)
     }
 
-    const handleChatGptFeed = () => {
+    const openCatalogTool = (tool: typeof catalogTool) => {
         setShowBulkImport(false);
         setShowTemplateAdmin(false);
         setShowRelatedProducts(false);
@@ -844,14 +845,13 @@ function CategorySelection(props: AddProductProps) {
         setShowAddLaptopNew(false);
         setShowApiloOrder(false);
         setShowShoperDeliveryTime(false);
-        setShowChatGptFeed(true);
+        setCatalogTool(tool);
     };
 
     const handleBulkImport = () => {
-        handleChatGptFeed();
+        openCatalogTool(null);
         setDeliveryProduct(null);
         setDeliveryNotice('');
-        setShowChatGptFeed(false);
         setShowBulkImport(true);
     };
 
@@ -874,7 +874,7 @@ function CategorySelection(props: AddProductProps) {
         !showShoperDeliveryTime;
 
     const openTemplate = (key: TemplateKey, action: () => void) => {
-        setShowChatGptFeed(false);
+        setCatalogTool(null);
         setAdminTemplateKey(key);
         setShowTemplateAdmin(false);
         action();
@@ -886,10 +886,10 @@ function CategorySelection(props: AddProductProps) {
     });
     const openOperation = (action: () => void) => {
         setShowBulkImport(false);
-        setShowChatGptFeed(false);
+        setCatalogTool(null);
         action();
     };
-    const currentPage = showTemplateAdmin ? 'settings' : showBulkImport ? 'csv' : showChatGptFeed ? 'feed'
+    const currentPage = showTemplateAdmin ? 'settings' : showBulkImport ? 'csv' : catalogTool ? catalogTool
         : showApiloOredr ? 'orders' : showShoperDeliveryTime ? 'shipping' : showOnlyRelatedProducts ? 'related' : activeTemplateKey;
 
     return (
@@ -905,11 +905,12 @@ function CategorySelection(props: AddProductProps) {
                 tools={[
                     { id: 'shipping', label: 'Czas wysyłki', select: () => openOperation(handleShoperDeliveryTime) },
                     { id: 'related', label: 'Produkty powiązane', select: () => openOperation(handleRelatedProducts) },
-                    { id: 'feed', label: 'Feed ChatGPT', select: handleChatGptFeed },
+                    { id: 'bulk-attributes', label: 'Masowa aktualizacja produktów Shoper', select: () => openCatalogTool('bulk-attributes') },
+                    { id: 'feed', label: 'Feed ChatGPT', select: () => openCatalogTool('feed') },
                     { id: 'parameters', label: 'Parametry kategorii Allegro', checked: showCategoryParametersHelper, select: handleToggleCategoryParametersHelper },
                 ]}
                 settings={() => {
-                    setShowBulkImport(false); setShowChatGptFeed(false);
+                    setShowBulkImport(false); setCatalogTool(null);
                     setAdminTemplateKey(activeTemplateKey ?? adminTemplateKey); setShowTemplateAdmin(true);
                 }}
             >
@@ -1131,7 +1132,8 @@ function CategorySelection(props: AddProductProps) {
             {!showTemplateAdmin && showApiloOredr && <ApiloOrdersPanel authToken={props.authToken} />}
             {!showTemplateAdmin && showShoperDeliveryTime && <ShoperDeliveryTimePanel authToken={props.authToken} />}
             {!showTemplateAdmin && showOnlyRelatedProducts && <RelatedProductsPanel authToken={props.authToken} />}
-            {showChatGptFeed && <ChatGptFeedPanel authToken={props.authToken} />}
+            {catalogTool === 'feed' && <ChatGptFeedPanel authToken={props.authToken} />}
+            {catalogTool === 'bulk-attributes' && <BulkAttributePanel authToken={props.authToken} settings={templateSettings} />}
         </div>
     );
 }

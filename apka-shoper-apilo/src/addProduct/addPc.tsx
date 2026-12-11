@@ -19,6 +19,7 @@ import { additionalTranslationsCZ, additionalTranslationsPL, additionalTranslati
 import { pcTemplateCZ } from "./templatesCZ/pcTemplateCZ";
 import { pcTemplateSK } from "./templatesSK/pcTemplateSK";
 import { handleTranslateCZ, handleTranslateSK } from "../backendQueries/translate";
+import { languageEnabled } from '../translationLanguages';
 import { findAdditionalFeaturesAttribute, isAdditionalFeaturesName, readAdditionalFeaturesFromDescription, renderAdditionalFeatureItems, resolveImportedAdditionalFeatures, splitAdditionalFeatures, translateAdditionalFeatures } from "./additionalFeatures";
 import { AddImageApilo } from "../backendQueries/addImageApilo";
 import { AddProductShoper } from "../backendQueries/addProductShoper";
@@ -1071,6 +1072,7 @@ function AddPC(props: AddProductProps) {
     };
 
     const onSubmit: SubmitHandler<IFormInput> = async (data) => {
+        if (translationsPending) { toast.info("Trwa tłumaczenie danych formularza."); return; }
         const progress = shoperSaveProgress();
         if (shoper_gpuType == 'zintegrowana') {
             shoper_gpuDescription = "Zintegrowana karta graficzna jest wystarczająca do codziennych zadań, takich jak przeglądanie internetu, oglądanie filmów czy podstawowa edycja grafiki, ale może mieć trudności z obsługą wymagających gier i programów. To ekonomiczne rozwiązanie dla użytkowników, którzy nie potrzebują dużej mocy obliczeniowej w grafice.";
@@ -1186,6 +1188,7 @@ function AddPC(props: AddProductProps) {
     }
 
     const handleUpdateProduct = async (data: IFormInput) => {
+        if (translationsPending) { toast.info("Trwa tłumaczenie danych formularza."); return; }
         const offerId = shoperOfferId.trim();
         if (!offerId) {
             toast.error("Podaj ID aukcji z Shopera, aby zaktualizować produkt.");
@@ -1336,6 +1339,13 @@ function AddPC(props: AddProductProps) {
         ? watch(`attribute_${includedAttributeId}`, "")
         : "";
 
+    const [translatedNote,setTranslatedNote]=useState('');
+    const [translatedContents,setTranslatedContents]=useState('');
+    const languagesKey=[languageEnabled('CS')?'CS':'',languageEnabled('SK')?'SK':''].join('');
+    const noteKey=languagesKey+':'+String(additionalInfo??'').trim();
+    const contentsKey=languagesKey+':'+String(included??'').trim();
+    const translationsPending=!!languagesKey && ((!!String(additionalInfo??'').trim() && translatedNote!==noteKey) ||
+        (!!String(included??'').trim() && translatedContents!==contentsKey));
     let shoper_resolution = watch(`attribute_${1252}`);
     let shoper_matrixType = watch(`attribute_${1247}`);
     let shoper_matrixSize = watch(`attribute_${1253}`);
@@ -1425,24 +1435,28 @@ function AddPC(props: AddProductProps) {
     useEffect(() => {
         let cancelled = false;
         const value = String(additionalInfo ?? "").trim();
-        if (!value) {
+        if (!value || !languagesKey) {
             setAdditionalInfoCZ("");
             setAdditionalInfoSK("");
+            setTranslatedNote('');
             return;
         }
-        Promise.all([handleTranslateCZ(value), handleTranslateSK(value)])
+        const timer=window.setTimeout(()=>{ void Promise.all([handleTranslateCZ(value), handleTranslateSK(value)])
             .then(([cz, sk]) => {
                 if (cancelled) return;
                 setAdditionalInfoCZ(cz);
                 setAdditionalInfoSK(sk);
+                setTranslatedNote(noteKey);
             })
             .catch((error) => {
                 console.error("Błąd podczas tłumaczenia uwag:", error);
             });
+        },800);
         return () => {
+            window.clearTimeout(timer);
             cancelled = true;
         };
-    }, [additionalInfo]);
+    }, [noteKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -1469,24 +1483,28 @@ function AddPC(props: AddProductProps) {
     useEffect(() => {
         let cancelled = false;
         const value = String(included ?? "").trim();
-        if (!value) {
+        if (!value || !languagesKey) {
             setIncludeCZ("");
             setIncludeSK("");
+            setTranslatedContents('');
             return;
         }
-        Promise.all([handleTranslateCZ(value), handleTranslateSK(value)])
+        const timer=window.setTimeout(()=>{ void Promise.all([handleTranslateCZ(value), handleTranslateSK(value)])
             .then(([cz, sk]) => {
                 if (cancelled) return;
                 setIncludeCZ(cz);
                 setIncludeSK(sk);
+                setTranslatedContents(contentsKey);
             })
             .catch((error) => {
                 console.error("Błąd podczas tłumaczenia zawartości zestawu:", error);
             });
+        },800);
         return () => {
+            window.clearTimeout(timer);
             cancelled = true;
         };
-    }, [included]);
+    }, [contentsKey]);
 
     let descriptionCZ = watch("descriptionCZ", pcTemplateCZ(
         nameCZ,
@@ -2113,7 +2131,7 @@ function AddPC(props: AddProductProps) {
                                         )}
                                     </Button>
                                     <ApiloSubmitControls addToApilo={addToApilo} onChange={setAddToApilo}>
-                                        <Button sx={{ fontSize: "15px" }} variant="contained" color="success" type="submit" disabled={loading}>
+                                        <Button sx={{ fontSize: "15px" }} variant="contained" color="success" type="submit" disabled={loading || translationsPending}>
                                             {loading ? (
                                                 <>
                                                     <CircularProgress size={18} sx={{ mr: 1 }} />
@@ -2131,7 +2149,7 @@ function AddPC(props: AddProductProps) {
                                         variant="contained"
                                         color="warning"
                                         type="button"
-                                        disabled={loading || updatingProduct}
+                                        disabled={loading || updatingProduct || translationsPending}
                                         onClick={handleSubmit(handleUpdateProduct)}
                                     >
                                         {updatingProduct ? (
