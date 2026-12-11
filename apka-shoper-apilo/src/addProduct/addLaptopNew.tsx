@@ -4,7 +4,8 @@ import { templateDictionaries } from '../templateDescriptionCatalog';
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
-import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { useProductForm } from "../ProductDraft";
+import { SubmitHandler, Controller } from "react-hook-form";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -169,7 +170,7 @@ function AddLaptopNew(props: AddProductProps) {
 
 
     // Formularz (react-hook-form) – rejestracja pól
-    const { register, handleSubmit, getFieldState, setValue, reset, watch, control, formState, getValues } = useForm<IFormInput>({
+    const { register, handleSubmit, getFieldState, setValue, reset, watch, control, formState, getValues } = useProductForm<IFormInput>({
         mode: "onBlur",
         reValidateMode: "onBlur",
     });

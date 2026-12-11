@@ -5,7 +5,8 @@ import { templateDictionaries } from '../templateDescriptionCatalog';
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
-import { useForm, SubmitHandler, Controller } from "react-hook-form"
+import { useProductForm } from "../ProductDraft";
+import { SubmitHandler, Controller } from "react-hook-form"
 import { useState, useEffect, useMemo, useRef } from "react";
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -148,7 +149,7 @@ function AddPC(props: AddProductProps) {
     const { fields: pcNewParameteres, synced } = useCatalog('pc');
     const [{ ramTypesDescriptions, ramTypesDescriptionsCZ, ramTypesDescriptionsSK, diskTypesDescriptions, diskTypesDescriptionsCZ, diskTypesDescriptionsSK, pcVC, pcCaseVC_CZ, pcCaseVC_SK, systemType, systemTypeCZ, systemTypeSK, desktopStatus, desktopStatusCZ, desktopStatusSK, supportNotices }] = useState(() => templateDictionaries('pc'));
     const homeAssistantSupportNotice = supportNotices['Home Assistant'];
-    const { register, handleSubmit, watch, getFieldState, setValue, control, getValues, reset } = useForm<IFormInput>()
+    const { register, handleSubmit, watch, getFieldState, setValue, control, getValues, reset } = useProductForm<IFormInput>()
     const [selectedImages, setSelectedImages] = useState<File[]>([]);
     const [addToApilo, setAddToApilo] = useState(true);
     const [imageSrc, setImageSrc] = useState<string>("");

@@ -2,7 +2,8 @@ import { useProductTitles } from './useProductTitles';
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
-import { useForm, SubmitHandler, Controller } from "react-hook-form";
+import { useProductForm } from "../ProductDraft";
+import { SubmitHandler, Controller } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -99,7 +100,7 @@ interface Attribute {
 function AddCustomProduct(props: AddProductProps) {
     const [attributeList, setAttributeList] = useState<Attribute[]>([]);
     const [loading, setLoading] = useState(false); // Dodajemy stan loading
-    const { register, handleSubmit, getFieldState, getValues, setValue, control, watch } = useForm<IFormInput>();
+    const { register, handleSubmit, getFieldState, getValues, setValue, control, watch } = useProductForm<IFormInput>();
     const [editorState, setEditorState] = useState(() => EditorState.createWithContent(
         ContentState.createFromText(savedCopy('custom', 'pl:Produkt:Opis początkowy') ?? '')
     ));

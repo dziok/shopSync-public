@@ -1,7 +1,8 @@
 import { useProductTitles } from './useProductTitles';
 import { TemplateResetButton } from './TemplateResetButton';
 import axios from "axios";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useProductForm } from "../ProductDraft";
+import { SubmitHandler } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -88,7 +89,7 @@ interface Attribute {
 function AddCpu(props: AddProductProps) {
     const [attributeList, setAttributeList] = useState<Attribute[]>([]);
     const [loading, setLoading] = useState(false); // Dodajemy stan loading
-    const { register, handleSubmit, setValue } = useForm<IFormInput>();
+    const { register, handleSubmit, setValue } = useProductForm<IFormInput>();
     const [descriptionValue, setDescriptionValue] = useState<string>('');
     const images = useProductImages();
     const { selectedImages, imageLinks } = images;

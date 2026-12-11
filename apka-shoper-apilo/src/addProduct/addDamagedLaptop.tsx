@@ -1,6 +1,7 @@
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
+import { useProductForm } from "../ProductDraft";
 import { useForm, SubmitHandler, Controller } from "react-hook-form"
 import { useEffect, useState } from "react";
 import { ToastContainer, toast } from 'react-toastify';
@@ -56,7 +57,7 @@ interface IFormInput {
 
 function AddDamagedLaptop(props: AddDamagedLaptopProps) {
     const [portsListString, setPortsListString] = useState("");
-    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, getValues, setValue, control } = useForm<IFormInput>()
+    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, getValues, setValue, control } = useProductForm<IFormInput>()
     const images = useProductImages();
     const { selectedImages, imageLinks } = images;
     const delivery = useDeliveryAutofill(setValue, getFieldState, images.setSelectedImages);

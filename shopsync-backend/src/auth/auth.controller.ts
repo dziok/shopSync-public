@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { ConnectApiloDto, JwtPayload, LoginShoperDto } from "./auth.dto";
 import { ApiloTokenService } from "./apilo-token.service";
@@ -6,6 +6,30 @@ import { JwtAuthGuard } from "./auth.guard";
 
 @Controller("auth")
 export class AuthController {
+  private readonly stations = new Map<string, { name: string; since: number; lastSeen: number }>();
+
+  private pruneStations(now: number) {
+    for (const [id, station] of this.stations) {
+      if (now - station.lastSeen >= 180000) this.stations.delete(id);
+    }
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post("stations")
+  reportStation(@Body() body: { id?: string; name?: string }) {
+    if (typeof body?.id !== "string" || !/^[0-9a-f]{24}$/i.test(body.id) ||
+        typeof body.name !== "string" || !body.name.trim() || body.name.length > 60) throw new BadRequestException();
+    const now = Date.now();
+    this.pruneStations(now);
+    this.stations.set(body.id, { name: body.name.trim(), since: this.stations.get(body.id)?.since ?? now, lastSeen: now });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get("stations")
+  listStations() {
+    this.pruneStations(Date.now());
+    return [...this.stations.values()].sort((a,b) => a.name.localeCompare(b.name, "pl"));
+  }
   constructor(
     private readonly authService: AuthService,
     private readonly apiloTokenService: ApiloTokenService,

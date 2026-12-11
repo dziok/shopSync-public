@@ -4,7 +4,8 @@ import { TemplateResetButton } from './TemplateResetButton';
 import { DeliveryContext, useDeliveryAutofill } from "../useDeliveryAutofill";
 import { deliveryFields } from "../bulkFormMapping";
 import axios from "axios";
-import { useForm, SubmitHandler, useWatch, Controller } from "react-hook-form";
+import { useProductForm } from "../ProductDraft";
+import { SubmitHandler, useWatch, Controller } from "react-hook-form";
 import { useState, useEffect, useMemo, useRef, useContext } from "react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -99,7 +100,7 @@ function AddGamingPC(props: AddProductProps) {
     const [attributeList, setAttributeList] = useState<Attribute[]>([]);
     const [loading, setLoading] = useState(false); // Dodajemy stan loading
     const submissionInProgress = useRef(false);
-    const { register, handleSubmit, getFieldState, setValue, watch, control, getValues } = useForm<IFormInput>();
+    const { register, handleSubmit, getFieldState, setValue, watch, control, getValues } = useProductForm<IFormInput>();
     const gameGraphicsAttribute = attributeList.find(
         attribute => attribute.name.trim().toLocaleLowerCase("pl-PL") === "wyłącz grafiki z grami"
     );

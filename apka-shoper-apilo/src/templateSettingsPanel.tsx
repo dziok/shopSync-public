@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { Button, MenuItem, Tab, Tabs, TextField, ThemeProvider } from "@mui/material";
+import { Stations } from "./Stations";
 import { toast } from "react-toastify";
 import { API_URL } from "./config";
 import { getApiErrorMessage } from "./backendQueries/apiErrorMessage";
@@ -161,7 +162,9 @@ export default function TemplateSettingsPanel({ authToken, allegroAccountId, ini
                     <Tab label="OpenAI (wspólne)" />
                     <Tab label="Zalecenia AI" />
                     <Tab label="Języki (wspólne)" />
+                    <Tab label="Aktywne stanowiska" />
                 </Tabs>
+                {tab === 8 && <Stations token={authToken} />}
                 {tab === 5 && <AiSettingsPanel expanded authToken={authToken} />}
                 {tab===7 && <section><h3>Tłumaczenie i wysyłka do Shopera</h3>
                     {(['CS','SK'] as const).map(l=><label key={l} style={{display:'block',marginBottom:12}}><input type="checkbox" checked={langs[l]} onChange={e=>setLangs({...langs,[l]:e.target.checked})}/> {l==='CS'?'Czeski':'Słowacki'}</label>)}

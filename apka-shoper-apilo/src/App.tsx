@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
 import Login from './login/login';
+import { useStationPresence } from './Stations';
 import CategorySelection from './categorySelection';
 import { useLoginSubmit } from './login/login.hooks';
 import { ToastContainer } from 'react-toastify';
@@ -9,6 +10,7 @@ import 'react-toastify/dist/ReactToastify.css';
 function App() {
   const [isLogged, setIsLogged] = useState(false)
   const [authToken, setAuthToken] = useState("")
+  useStationPresence(authToken)
   const [login, setLogin] = useState("")
   const [password, setPassword] = useState("")
 

@@ -2,6 +2,7 @@ import { templateDictionaries } from '../templateDescriptionCatalog';
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
+import { useProductForm } from "../ProductDraft";
 import { useForm, SubmitHandler, Controller, type Path, type PathValue } from "react-hook-form"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'react-toastify';
@@ -79,7 +80,7 @@ interface IFormInput {
 let deviceType = ""
 function AddPhoneIOS(props: AddphoneIOSProps) {
     const [{ monitorVC }] = useState(() => templateDictionaries('ios'));
-    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, setValue, getValues, reset, control } = useForm<IFormInput>()
+    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, setValue, getValues, reset, control } = useProductForm<IFormInput>()
     const images = useProductImages();
     const { selectedImages, setSelectedImages, imageLinks, setImageLinks } = images;
     const [addToApilo, setAddToApilo] = useState(true);

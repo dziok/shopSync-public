@@ -2,6 +2,7 @@ import { useProductTitles } from './useProductTitles';
 import { templateDictionaries } from '../templateDescriptionCatalog';
 import { TemplateResetButton } from './TemplateResetButton';
 import axios from "axios";
+import { useProductForm } from "../ProductDraft";
 import { useForm, SubmitHandler, Controller } from "react-hook-form"
 import { useEffect, useState } from "react";
 import { ToastContainer, toast } from 'react-toastify';
@@ -121,7 +122,7 @@ function AddLaptop(props: AddLaptopProps) {
     const [{ matrixGradeDescriptios, matrixGradeDescriptiosCZ, matrixGradeDescriptiosSK, GradeDescriptios, GradeDescriptionsCZ, GradeDescriptionsSK, batteryDescription, batteryDescriptionCZ, batteryDescriptionSK, keyboardDescription, keyboardDescriptionCZ, keyboardDescriptionSK }] = useState(() => templateDictionaries('laptop'));
     const [producers, setProducers] = useState<ProducersResource[]>([]);
     const [portsListString, setPortsListString] = useState("");
-    const { formState: { isSubmitting }, register, handleSubmit, setValue, reset, watch, control } = useForm<IFormInput>();
+    const { formState: { isSubmitting }, register, handleSubmit, setValue, reset, watch, control } = useProductForm<IFormInput>();
     const images = useProductImages();
     const { selectedImages, imageLinks } = images;
     const [addToApilo, setAddToApilo] = useState(true);

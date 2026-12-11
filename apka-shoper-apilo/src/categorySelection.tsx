@@ -1,3 +1,4 @@
+import { ProductDraft } from "./ProductDraft";
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import AddMonitor from './addProduct/addMonitor';
@@ -1118,16 +1119,16 @@ function CategorySelection(props: AddProductProps) {
                 </div> : null;
             })()}
             <CatalogContext.Provider value={activeTemplateKey ? templateSettings.templates[activeTemplateKey].allegro.parameterCatalog : undefined}>
-            {showAddGamingPC && <AddGamingPC key={`gaming-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} />}
-            {showAddMonitor && <AddMonitor key={`monitor-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} />}
-            {showAddCustomProduct && <AddCustomProduct authToken={props.authToken} />}
-            {showAddDamagedLaptop && <AddDamagedLaptop authToken={props.authToken} />}
-            {showAddLaptop && <AddLaptop authToken={props.authToken} />}
-            {showAddLaptopNew && <AddLaptopNew key={`laptop-new-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} />}
-            {showAddIOS && <AddPhoneIOS authToken={props.authToken} />}
-            {showAddAndroid && <AddPhoneAndroid authToken={props.authToken} />}
-            {showAddCpu && <AddCpu authToken={props.authToken} />}
-            {showAddPC && <AddPC key={`pc-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} />}
+            {showAddGamingPC && <ProductDraft type="AddGamingPC"><AddGamingPC key={`gaming-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} /></ProductDraft>}
+            {showAddMonitor && <ProductDraft type="AddMonitor"><AddMonitor key={`monitor-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} /></ProductDraft>}
+            {showAddCustomProduct && <ProductDraft type="AddCustomProduct"><AddCustomProduct authToken={props.authToken} /></ProductDraft>}
+            {showAddDamagedLaptop && <ProductDraft type="AddDamagedLaptop"><AddDamagedLaptop authToken={props.authToken} /></ProductDraft>}
+            {showAddLaptop && <ProductDraft type="AddLaptop"><AddLaptop authToken={props.authToken} /></ProductDraft>}
+            {showAddLaptopNew && <ProductDraft type="AddLaptopNew"><AddLaptopNew key={`laptop-new-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} /></ProductDraft>}
+            {showAddIOS && <ProductDraft type="AddPhoneIOS"><AddPhoneIOS authToken={props.authToken} /></ProductDraft>}
+            {showAddAndroid && <ProductDraft type="AddPhoneAndroid"><AddPhoneAndroid authToken={props.authToken} /></ProductDraft>}
+            {showAddCpu && <ProductDraft type="AddCpu"><AddCpu authToken={props.authToken} /></ProductDraft>}
+            {showAddPC && <ProductDraft type="AddPC"><AddPC key={`pc-${allegroSessionKey}`} authToken={props.authToken} accessTokenAllegro={accessTokenAllegro} allegroAccountId={activeAllegroAccountId} /></ProductDraft>}
             </CatalogContext.Provider></DeliveryContext.Provider></DeliveryReport.Provider></TemplateResetContext.Provider>}
             {!showTemplateAdmin && showApiloOredr && <ApiloOrdersPanel authToken={props.authToken} />}
             {!showTemplateAdmin && showShoperDeliveryTime && <ShoperDeliveryTimePanel authToken={props.authToken} />}

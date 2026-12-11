@@ -4,6 +4,7 @@ import { templateDictionaries } from '../templateDescriptionCatalog';
 import { TemplateResetButton } from './TemplateResetButton';
 import { useDeliveryAutofill } from "../useDeliveryAutofill";
 import axios from "axios";
+import { useProductForm } from "../ProductDraft";
 import { useForm, SubmitHandler, Controller } from "react-hook-form"
 import { useEffect, useMemo, useState } from "react";
 import { toast } from 'react-toastify';
@@ -100,7 +101,7 @@ function AddMonitor(props: AddMonitorProps) {
     const MONITOR_ATTRIBUTE_GROUP_ID = "50"; // ID grupy atrybutów monitorów w Shoper
     const BASE_ATTRIBUTE_GROUP_ID = "16"; // ID grupy atrybutów bazowych (Stan/Gwarancja)
     const [portsListString, setPortsListString] = useState("");
-    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, setValue, control, getValues } = useForm<IFormInput>()
+    const { formState: { isSubmitting }, register, handleSubmit, watch, getFieldState, setValue, control, getValues } = useProductForm<IFormInput>()
     const images = useProductImages();
     const { selectedImages, imageLinks } = images;
     const [addToApilo, setAddToApilo] = useState(true);
